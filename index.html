@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il taccuino di Giovanni Ruocco</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#eef1ec;--card:#fff;--ink:#1c2b24;--soft:#56675e;--line:#c9d2c8;--red:#b8312a;--green:#2f6b4a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141d19;--card:#1d2823;--ink:#e6ede7;--soft:#9fb0a6;--line:#35453c;--red:#e5635a;--green:#7cc29a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem 1.2rem 4rem}h1,h2{font-family:Georgia,serif;margin:0 0 .4rem;line-height:1.15}a{color:var(--green)}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
+nav a{padding:.4rem .7rem;border:1px solid var(--line);border-left:8px solid var(--red);border-radius:4px;background:var(--card);color:var(--ink);text-decoration:none}
+nav a[aria-current]{box-shadow:inset 0 -3px var(--red)}
+input,textarea,button,.file{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+input[type=search],textarea{width:100%;margin:.6rem 0}button,.file{cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px dashed var(--line)}li b{display:block}
+#map{height:60vh;margin:1rem 0;border-radius:6px}
+body:not(.edit) .solo{display:none}
+.xl{overflow:auto;max-height:70vh;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;font:14px/1.35 Calibri,Carlito,system-ui,sans-serif}
+th,td{border:1px solid var(--line);padding:.25rem .5rem;text-align:left;white-space:nowrap}td:nth-child(2){white-space:normal;min-width:14rem}
+thead th{position:sticky;top:0;background:#217346;color:#fff;padding:0}thead button{all:unset;cursor:pointer;display:block;padding:.35rem .5rem;font-weight:700}thead button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+tbody th{font-weight:400;color:var(--soft);text-align:right;background:var(--bg)}tbody tr:nth-child(even){background:color-mix(in srgb,#217346 10%,var(--card))}td.num{text-align:right}
+#isto svg,#prof svg{width:100%;height:auto;display:block}
+select{font:inherit;padding:.3rem}tr.on td,tr.on th{background:var(--red);color:#fff}tr[data-r],tr[data-c]{cursor:pointer}#somma td:first-child{min-width:0}#somma{margin:.6rem 0}g[data-y]{cursor:pointer}
+tbody th,thead th:first-child{text-align:center}thead th:first-child{padding:.35rem .5rem}
+article{max-width:46rem}article h3{font-family:Georgia,serif;line-height:1.25}
+.film td:nth-child(3){text-align:center}.film thead th:nth-child(3) button{text-align:center}
+</style></head><body><main>
+<h1>Il taccuino di Giovanni Ruocco</h1>
+<div><a href="https://github.com/GiRuni">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/giovanni-ruocco-b16682299/">LinkedIn</a> &nbsp; <a href="https://www.instagram.com/giruni_/">Instagram</a> &nbsp; <a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">Credly</a></div>
+<nav id="nav"></nav><section id="page"></section>
+<div class="tools"><button id="mod">Modifica</button><button class="solo" id="save">Scarica dati.js</button></div>
+</main>
+<script src="dati.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), KEY="taccuino-bozza";
+let D=window.DATI;
+try{const b=JSON.parse(localStorage.getItem(KEY));if(b&&b.base===D.v)D=b.d}catch(e){}
+const base=window.DATI.v;
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify({base,d:D}))}catch(e){alert("Spazio esaurito: scarica subito dati.js")}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",comuni:"Comuni",progetti:"Progetti",tesi:"Tesi",certificazioni:"Certificazioni"};
+const CAMPI={libri:"Titolo; Autore; Voto",film:"Titolo; Regista; Voto",certificazioni:"Nome; Ente; Anno"};
+let map,geo,repo;
+const del=i=>`<button class="solo" data-i="${i}" aria-label="Elimina">✕</button>`;
+const riga=(t,d,n)=>`<li><span><b>${t}</b>${d}</span><span>${n}</span></li>`;
+const COL={libri:["Title","Author","Year","Subject1","Subject2","Subject3","Rate","Compl","Pages","Start Date","End Date","ISBN"],film:["Title","Year"],certificazioni:["Nome","Ente","Data","Scadenza"]};
+const SCALA=["#F8696B", "#FFEB84", "#63BE7B"];
+function colore(t){const x=Math.max(0,Math.min(1,t))*(SCALA.length-1),i=Math.min(Math.floor(x),SCALA.length-2),h=(c,j)=>parseInt(c.substr(1+2*j,2),16);return`rgb(${[0,1,2].map(j=>Math.round(h(SCALA[i],j)+(h(SCALA[i+1],j)-h(SCALA[i],j))*(x-i)))})`}
+function tabella(box,cols,dati,{cella,filtro,elimina,clic}){
+  let ord=null,verso=1;
+  box.innerHTML=`<input type="search" placeholder="Cerca" aria-label="Cerca"><p></p><div class="xl"><table><thead><tr><th>#</th>${cols.map((c,i)=>`<th><button data-o="${i}">${c} ▾</button></th>`).join("")}<th class="solo"></th></tr></thead><tbody></tbody></table></div>`;
+  const q=box.querySelector("input"),tb=box.querySelector("tbody");
+  const disegna=()=>{const s=q.value.toLowerCase();let r=dati().map((v,i)=>[v,i]).filter(([v])=>v.join(" ").toLowerCase().includes(s)&&(!filtro||filtro(v)));
+    if(ord!==null)r.sort(([a],[b])=>verso*String(a[ord]??"").localeCompare(String(b[ord]??""),"it",{numeric:true}));
+    box.querySelector("p").textContent=r.length+" righe";
+    tb.innerHTML=r.map(([v,i],n)=>`<tr data-r="${i}"><th>${n+1}</th>${cols.map((c,j)=>cella(v,j)).join("")}<td class="solo">${del(i)}</td></tr>`).join("")};
+  box.onclick=e=>{const o=e.target.dataset.o,i=e.target.dataset.i,tr=e.target.closest("tr[data-r]");
+    if(o!=null){verso=ord===+o?-verso:1;ord=+o;disegna()}else if(i!=null){elimina(+i);disegna()}else if(tr&&clic)clic(+tr.dataset.r)};
+  q.oninput=disegna;disegna();return disegna;
+}
+const numero=x=>{const n=parseFloat(String(x).replace(",",".").replace("%",""));return isNaN(n)?"":n};
+function normalizza(k,c){const v=COL[k].map((_,i)=>String(c[i]??"").trim());
+  if(k==="libri"){v[6]=numero(v[6]);const p=numero(v[7]);v[7]=p===""?1:p>1?p/100:p}return v}
+function istogramma(box,scegli){
+  const n={};D.film.forEach(f=>{if(+f[1])n[f[1]]=(n[f[1]]||0)+1});
+  const anni=Object.keys(n).map(Number);if(!anni.length){box.innerHTML="";return}
+  const a=Math.min(...anni),z=Math.max(...anni),max=Math.max(...Object.values(n)),W=1000/(z-a+1);
+  let b="";for(let y=a;y<=z;y++){const x=(y-a)*W,h=(n[y]||0)/max*230;
+    if(n[y])b+=`<g data-y="${y}" tabindex="0"><title>${y}: ${n[y]} film</title><rect x="${x}" y="0" width="${W}" height="260" fill="transparent"/><rect x="${x+1}" y="${250-h}" width="${Math.max(W-2,1)}" height="${h}" fill="var(--green)"/></g>`;
+    if(y%10==0)b+=`<text x="${x}" y="272" font-size="14" fill="var(--soft)">${y}</text>`}
+  box.innerHTML=`<svg viewBox="0 -20 1000 300" role="img" aria-label="Film per anno di uscita"><text x="0" y="-4" font-size="15" fill="var(--soft)">Film per anno di uscita (massimo ${max}). Tocca una barra per filtrare.</text>${b}</svg>`;
+  box.onclick=e=>{const g=e.target.closest("g[data-y]");scegli(g?g.dataset.y:null)};
+}
+function mostra(){
+  const k=SEZ[location.hash.slice(1)]?location.hash.slice(1):"libri", p=$("page");
+  if(map){map.remove();map=null}
+  $("nav").innerHTML=Object.entries(SEZ).map(([i,n])=>`<a href="#${i}" ${i===k?'aria-current="page"':""}>${n}</a>`).join("");
+  p.innerHTML=`<h2>${SEZ[k]}</h2>`;
+  ({trekking,comuni,progetti,tesi}[k]||elenco)(k,p);
+}
+function elenco(k,p){
+  p.innerHTML+=`<div class="solo"><textarea rows="3" id="txt" placeholder="Una riga per voce: ${COL[k].join("; ")}. Puoi incollare da Excel."></textarea><div class="tools"><button id="add">Aggiungi</button><label class="file">Importa Excel o CSV <input type="file" id="f" accept=".xlsx,.xls,.csv"></label></div></div>${k==="certificazioni"?'<p><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">I miei badge verificati su Credly</a></p>':""}<div id="isto"></div><div id="tab" class="${k}"></div>`;
+  let anno=null;
+  const cella=(v,j)=>{let x=v[j],st="",cl=typeof x==="number"?"num":"";
+    if(k==="libri"){if(j===6&&x!=="")st=colore((x-5)/5);if(j===7){st=colore(x);x=Math.round(x*100)+"%";cl="num"}if(j===2&&x<0)x=-x+" a.C.";if((j===9||j===10)&&/^\d{4}-/.test(x))x=x.split("-").reverse().join("/")}
+    if(/^\d{4}-\d\d-\d\d$/.test(x))x=x.split("-").reverse().join("/");
+    return`<td class="${cl}" ${st?`style="background:${st};color:#111"`:""}>${esc(x)}</td>`};
+  const ridisegna=tabella($("tab"),COL[k],()=>D[k],{cella,filtro:v=>anno===null||String(v[1])===anno,elimina:i=>{D[k].splice(i,1);salva();grafico()}});
+  const grafico=()=>{if(k==="film")istogramma($("isto"),y=>{anno=y===anno?null:y;ridisegna()})};
+  grafico();
+  const aggiungi=r=>{r.forEach(c=>{const v=normalizza(k,c);if(v[0]&&!/^(titolo|title|nome)$/i.test(v[0]))D[k].push(v)});salva();ridisegna();grafico()};
+  $("add").onclick=()=>{aggiungi($("txt").value.split("\n").map(r=>r.split(r.includes("\t")?"\t":";")));$("txt").value=""};
+  $("f").onchange=async e=>{const f=e.target.files[0];if(!f)return;const w=f.name.endsWith(".csv")?XLSX.read(await f.text(),{type:"string"}):XLSX.read(await f.arrayBuffer());
+    const nome={libri:"Books",film:"Films"}[k],foglio=w.Sheets[nome],r=XLSX.utils.sheet_to_json(foglio||w.Sheets[w.SheetNames[0]],{header:1,raw:!!foglio}),h=r.findIndex(x=>x[0]==="Title");
+    if(!foglio||h<0)aggiungi(r);
+    else if(confirm("Sostituire l’elenco con il foglio "+nome+"?")){D[k]=r.slice(h+1).filter(x=>x[0]!=null&&x[0]!=="").map(x=>COL[k].map(c=>{const y=x[r[h].indexOf({Pages:"PagesF",ISBN:"ISBN-10/13"}[c]||c)]??"";return/Date$/.test(c)&&typeof y==="number"?(y>0?XLSX.SSF.format("yyyy-mm-dd",y):""):y})).filter(v=>k!=="libri"||v[7]>0);salva();ridisegna();grafico()}
+    e.target.value=""};
+}
+function base_mappa(){map=L.map("map",{preferCanvas:true}).setView([42.2,12.5],6);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles © Esri"}).addTo(map)}
+const CAT={Camminata:"#1455d9",Montagna:"#c2185b",EZcursioni:"#7b1fa2"};
+const segmenti=t=>Array.isArray(t.pts[0][0])?t.pts:[t.pts];
+const vista={cat:"Tutte",colore:"cat",solo:false};
+const passa=(cat,g,f=vista.cat)=>f==="Tutte"||(f==="Camminata"?cat===f:cat!=="Camminata"&&(f==="Montagna"||(f==="Più giorni"?g>1:f==="Altro"?cat==="Montagna"&&!(g>1):cat===f)));
+const LIVELLI={Tutte:0,Camminata:1,Montagna:1,EZcursioni:2,"Più giorni":2,Altro:2};
+function profilo(t){
+  let d=0;const q=[],tagli=[];
+  segmenti(t).forEach((s,n)=>{if(n)tagli.push(d);s.forEach((a,i)=>{if(i)d+=L.latLng(s[i-1]).distanceTo(a);if(a[2]!=null)q.push([d,a[2]])})});
+  if(q.length<2||!d)return"";
+  const e=q.map(a=>a[1]),min=Math.min(...e),max=Math.max(...e),X=x=>x/d*1000,Y=y=>170-(y-min)/(max-min||1)*140;
+  return`<p>${esc(t.nome)}: da ${min} a ${max} m di quota</p><svg viewBox="0 0 1000 175" role="img" aria-label="Profilo altimetrico"><polygon fill="var(--green)" opacity=".35" points="0,175 ${q.map(a=>X(a[0])+","+Y(a[1])).join(" ")} 1000,175"/>${tagli.map(x=>`<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="175" stroke="var(--red)" stroke-dasharray="6"/>`).join("")}</svg>`;
+}
+function trekking(k,p){
+  p.innerHTML+=`<div id="somma" class="xl"></div><div class="tools"><label>Colora per <select id="col"><option value="cat">categoria</option><option value="uno">singolo percorso</option><option value="km">lunghezza</option><option value="up">dislivello</option></select></label><label><input type="checkbox" id="solo"> Solo il percorso scelto</label><button id="tutti">Inquadra tutti</button></div><div id="map"></div><p>Nelle uscite di più giorni la linea continua è il giorno 1, quella tratteggiata il giorno 2. Il pallino giallo segna il passaggio tra le due tracce: toccalo o passaci sopra per leggere l’etichetta.</p><div id="prof"></div><div id="tab"></div><div class="tools solo"><select id="nuovaCat">${Object.keys(CAT).map(c=>`<option>${c}</option>`).join("")}</select><label><input type="checkbox" id="insieme"> I file sono giorni della stessa uscita</label><label class="file">Aggiungi GPX <input type="file" id="f" accept=".gpx" multiple></label></div>`;
+  map=L.map("map",{preferCanvas:true});
+  const base=(u,a)=>L.tileLayer(u,{maxZoom:17,attribution:a});
+  const topo=base("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",'© OpenStreetMap, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)').addTo(map);
+  const strade=base("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","Tiles © Esri");
+  const segnati=base("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",'© <a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a>').addTo(map);
+  L.control.layers({OpenTopoMap:topo,"Stradale (Esri)":strade},{"Hiking (Waymarked Trails)":segnati},{collapsed:false}).addTo(map);
+  const T=D.trekking,linee=T.map(t=>{const seg=segmenti(t),g=L.featureGroup();
+    g.tratti=seg.map((q,n)=>L.polyline(q,{weight:4}).bindTooltip(`${esc(t.nome)}${seg.length>1?", giorno "+(n+1):""}, ${t.km} km`,{sticky:true}).addTo(g));
+    if(seg.length>1){const punto=(q,testo,colore,fisso)=>L.circleMarker(q,{radius:8,color:"#000",weight:2,fillColor:colore,fillOpacity:1}).bindTooltip(testo,{permanent:false,direction:"top"}).addTo(g);
+      punto(seg[0][0],"Partenza","#fff");
+      for(let n=1;n<seg.length;n++){const fine=seg[n-1].at(-1),via=seg[n][0];
+        if(L.latLng(fine).distanceTo(via)<300)punto(fine,`Fine giorno ${n}, inizio giorno ${n+1}`,"#ffd600",true);
+        else{punto(fine,`Fine giorno ${n}`,"#ffd600",true);punto(via,`Inizio giorno ${n+1}`,"#ff8f00",true)}}
+      punto(seg.at(-1).at(-1),"Arrivo","#fff")}
+    return g});
+  let scelta=null;
+  const tinta=(t,i)=>{const c=vista.colore;if(c==="cat")return CAT[t.cat]||"#c2185b";if(c==="uno")return`hsl(${i*137%360},80%,35%)`;return`hsl(${270-270*t[c]/Math.max(...T.map(x=>x[c]),1)},85%,42%)`};
+  const inquadra=()=>{const v=linee.filter(l=>map.hasLayer(l));if(v.length)map.fitBounds(L.featureGroup(v).getBounds());else map.setView([40.7,14.6],10)};
+  const colora=()=>T.forEach((t,i)=>{const on=passa(t.cat,t.giorni)&&(!vista.solo||scelta===null||scelta===i);if(!on){linee[i].remove();return}linee[i].addTo(map);linee[i].tratti.forEach((l,n)=>l.setStyle({color:i===scelta?(n%2?"#e65100":"#000"):tinta(t,i),weight:i===scelta?7:4,dashArray:n%2?"10 10":null}));if(i===scelta)linee[i].bringToFront()});
+  const vai=i=>{scelta=i;colora();map.fitBounds(linee[i].getBounds());$("prof").innerHTML=profilo(T[i]);$("map").scrollIntoView({block:"nearest"})};
+  linee.forEach((l,i)=>l.on("click",()=>vai(i)));
+  const campi=["nome","cat","giorni","km","up"];
+  const righe=tabella($("tab"),["Percorso","Categoria","Giorni","km","Dislivello + (m)"],()=>T.map(t=>campi.map(c=>t[c]??(c==="giorni"?1:""))),{filtro:v=>passa(v[1],v[2]),cella:(v,j)=>`<td class="${j>1?"num":""}">${j===1&&v[1]!=="Camminata"?"Montagna"+(v[1]==="EZcursioni"?" › EZcursioni":"")+(v[2]>1?" › Più giorni":"")+(v[1]==="Montagna"&&!(v[2]>1)?" › Altro":""):esc(v[j])}</td>`,clic:vai,elimina:i=>{T.splice(i,1);salva();mostra()}});
+  const somma=()=>{$("somma").innerHTML=`<table><thead><tr>${["Categoria","Uscite","km","Dislivello + (m)"].map(x=>`<th style="padding:.35rem .5rem">${x}</th>`).join("")}</tr></thead><tbody>${Object.keys(LIVELLI).map(c=>{const r=T.filter(t=>passa(t.cat,t.giorni,c));return`<tr data-c="${c}" class="${c===vista.cat?"on":""}"><td style="padding-left:${.5+LIVELLI[c]*1.4}rem;font-weight:${LIVELLI[c]<2?700:400}">${LIVELLI[c]?"└ ":""}<button style="all:unset;cursor:pointer">${c}</button></td><td class="num">${r.length}</td><td class="num">${Math.round(r.reduce((a,t)=>a+t.km,0))}</td><td class="num">${r.reduce((a,t)=>a+t.up,0)}</td></tr>`}).join("")}</tbody></table>`};
+  $("somma").onclick=e=>{const tr=e.target.closest("tr[data-c]");if(!tr)return;vista.cat=tr.dataset.c;scelta=null;$("prof").innerHTML="";somma();righe();colora();inquadra()};
+  $("col").value=vista.colore;$("col").onchange=e=>{vista.colore=e.target.value;colora()};
+  $("solo").checked=vista.solo;$("solo").onchange=e=>{vista.solo=e.target.checked;colora()};
+  $("tutti").onclick=()=>{scelta=null;$("prof").innerHTML="";colora();inquadra()};
+  somma();colora();inquadra();
+  $("f").onchange=async e=>{const nuovi=[];for(const f of [...e.target.files].sort((a,b)=>a.name.localeCompare(b.name))){
+    const pt=[...new DOMParser().parseFromString(await f.text(),"text/xml").querySelectorAll("trkpt")].map(n=>{const a=n.querySelector("ele");return[+n.getAttribute("lat"),+n.getAttribute("lon"),a?Math.round(+a.textContent):null]});
+    if(!pt.length){alert("Nessuna traccia in "+f.name);continue}
+    let m=0,up=0,r=pt[0][2];pt.forEach((q,i)=>{if(i)m+=L.latLng(pt[i-1]).distanceTo(q);if(q[2]-r>=3){up+=q[2]-r;r=q[2]}else if(r-q[2]>=3)r=q[2]});
+    const s=Math.max(1,Math.floor(pt.length/250));
+    nuovi.push({nome:f.name.replace(/\.gpx$/i,""),cat:$("nuovaCat").value,giorni:1,km:+(m/1000).toFixed(1),up,pts:[pt.filter((_,i)=>i%s==0||i==pt.length-1)]});
+  }
+  if($("insieme").checked&&nuovi.length>1)T.push({...nuovi[0],nome:nuovi[0].nome+` (${nuovi.length} giorni)`,giorni:nuovi.length,km:+nuovi.reduce((a,t)=>a+t.km,0).toFixed(1),up:nuovi.reduce((a,t)=>a+t.up,0),pts:nuovi.flatMap(t=>t.pts)});else T.push(...nuovi);
+  salva();mostra()};
+}
+const codice=o=>String(o.com_istat_code||o.com_catasto_code||o.name);
+async function comuni(k,p){
+  p.innerHTML+=`<p id="n">Caricamento dei confini…</p><div class="tools solo"><label class="file">Importa il JSON di Comuni Unlock <input type="file" id="f" accept=".json"></label><span>oppure clicca un comune sulla mappa</span></div><div id="map"></div>`;
+  base_mappa();const m=map,n=$("n");
+  const ha=c=>D.comuni.some(x=>x.code===c);
+  const stile=f=>ha(codice(f.properties))?{color:"#167a43",weight:1,fillColor:"#43d17a",fillOpacity:.8}:{color:"#7d8799",weight:.4,fillOpacity:.1};
+  const conta=()=>n.textContent=`${D.comuni.length} comuni visitati su 7.896 (${(D.comuni.length/78.96).toFixed(2).replace(".",",")}%)`;
+  $("f").onchange=async e=>{try{JSON.parse(await e.target.files[0].text()).comuni.forEach(c=>{if(!ha(c.code))D.comuni.push(c)});salva();mostra()}catch(x){alert("File non valido")}};
+  try{geo=geo||await (await fetch("https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_IT_municipalities.geojson")).json()}catch(e){n.textContent="Confini non caricati: controlla la connessione e ricarica la pagina.";return}
+  if(map!==m)return;conta();
+  const g=L.geoJSON(geo,{style:stile,onEachFeature:(f,l)=>{l.bindTooltip(esc(f.properties.name));l.on("click",()=>{if(!document.body.classList.contains("edit"))return;const c=codice(f.properties);if(ha(c))D.comuni=D.comuni.filter(x=>x.code!==c);else D.comuni.push({code:c,name:f.properties.name});salva();g.resetStyle(l);conta()})}}).addTo(map);
+}
+function tesi(k,p){
+  p.innerHTML+=`<article><h3>User Space Live Patching in Ambienti Mission-Critical Containerizzati</h3>
+<p>Tesi di laurea in Informatica, Università degli Studi di Salerno, a.a. 2024/2025. Relatore: prof. Maurizio Tucci. Azienda ospitante: Ericsson.</p>
+<p><b>Voto di laurea: 110/110 cum laude.</b></p>
+<h4>Il problema</h4>
+<p>Nei sistemi containerizzati una vulnerabilità si corregge di solito ricreando il container. Nei servizi mission-critical anche una breve interruzione può non essere accettabile. Lo user space live patching corregge le librerie mentre i processi sono in esecuzione.</p>
+<h4>La scelta tecnologica</h4>
+<p>Ho confrontato bpftime, ICSPatch e libpulp. Ho scelto libpulp perché si integra bene con i container, è flessibile e permette di annullare le patch. Il suo limite è che oggi copre solo glibc e OpenSSL.</p>
+<h4>Il sistema realizzato</h4>
+<p>Una dashboard web (frontend React, backend Flask) mostra il grafo dei nodi e gli avvisi sulle vulnerabilità (CVE), e permette di applicare o annullare le patch. Uno script Bash controlla un repository GitHub e scarica le patch nuove.</p>
+<h4>Sviluppi futuri</h4>
+<p>Trasformazione automatica delle strutture dati, rilevamento degli attacchi a livello di sistema e distribuzione delle patch ai soli container interessati.</p>
+<p><a href="tesi.pdf">Leggi la tesi (PDF)</a> &nbsp; <a href="https://github.com/GiRuni/Live-Patch-Repository">Repository delle patch</a></p></article>`;
+}
+async function progetti(k,p){
+  p.innerHTML+=`<article><h3>Quantum Computing per la Discovery di Dipendenze Funzionali in Basi di Dati</h3><p>Andrea Compagnone, Claudio Orlando e Giovanni Ruocco, Università degli Studi di Salerno, settembre 2026.</p><p>Formula la ricerca delle dipendenze funzionali minimali come ricerca quantistica con l’algoritmo di Grover. Il vantaggio è quadratico e teorico sul numero di candidati, non dimostrato sull’intero processo.</p><p><a href="quantum-dipendenze-funzionali.pdf">Leggi il report (PDF)</a></p></article><h3>Repository GitHub</h3><ul id="l"><li>Caricamento da GitHub…</li></ul>`;const l=$("l");
+  try{if(!repo){const r=await fetch("https://api.github.com/users/GiRuni/repos?per_page=100&sort=updated");if(!r.ok)throw 0;repo=await r.json()}
+    l.innerHTML=repo.filter(r=>!r.fork&&r.name!=="Live-Patch-Repository").map(r=>riga(`<a href="${esc(r.html_url)}">${esc(r.name)}</a>`,esc(r.description),esc(r.language))).join("")}
+  catch(e){l.innerHTML='<li>GitHub non risponde. <a href="https://github.com/GiRuni">Apri il profilo</a></li>'}
+}
+$("mod").onclick=()=>{const on=document.body.classList.toggle("edit");$("mod").textContent=on?"Fine modifiche":"Modifica"};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["window.DATI="+JSON.stringify({...D,v:Date.now()})+";\n"],{type:"text/javascript"}));a.download="dati.js";a.click()};
+addEventListener("hashchange",mostra);mostra();
+</script></body></html>
