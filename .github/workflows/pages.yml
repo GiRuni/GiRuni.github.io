@@ -24,7 +24,7 @@ jobs:
           mkdir -p _site
           cp index.html dati.js favicon.svg blender.mp4 *.pdf _site/
           mkdir -p _site/assets
-          cp assets/War-WindowsNoEditor_NaplesBus.pak assets/*.png _site/assets/
+          cp assets/War-WindowsNoEditor_NaplesBus.pak _site/assets/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
