@@ -89,7 +89,7 @@ article h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
 <script>
 const $=id=>document.getElementById(id), D=window.DATI;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",comuni:"Comuni",progetti:"Progetti",tesi:"Tesi",certificazioni:"Certificazioni"};
+const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",comuni:"Comuni",progetti:"Progetti",fiere:"Fiere",tesi:"Tesi",certificazioni:"Certificazioni"};
 let map,geo,repo;
 const riga=(t,d,n)=>`<li><span><b>${t}</b>${d}</span><span>${n}</span></li>`;
 const COL={libri:["Title","Author","Year","Subject1","Subject2","Subject3","Rate","Compl","Pages","Start Date","End Date","ISBN"],film:["Title","Year"],certificazioni:["Nome","Ente","Data","Scadenza"]};
@@ -123,7 +123,7 @@ function mostra(){
   if(map){map.remove();map=null}
   $("nav").innerHTML=Object.entries(SEZ).map(([i,n])=>`<a href="#${i}" ${i===k?'aria-current="page"':""}>${n}</a>`).join("");
   p.innerHTML=`<h2>${SEZ[k]}</h2>`;
-  ({trekking,comuni,progetti,tesi}[k]||elenco)(k,p);
+  ({trekking,comuni,progetti,fiere,tesi}[k]||elenco)(k,p);
 }
 function elenco(k,p){
   p.innerHTML+=`${k==="libri"?'<p class="rating-note">Il voto è strettamente personale e strutturato in modo arbitrario sulla base di quanto il libro mi ha dato, della qualità della scrittura e della qualità delle idee.</p>':""}${k==="certificazioni"?'<p><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">I miei badge verificati su Credly</a></p>':""}<div id="isto"></div><div id="tab" class="${k}"></div>`;
@@ -206,6 +206,25 @@ function tesi(k,p){
 <p>Trasformazione automatica delle strutture dati, rilevamento degli attacchi a livello di sistema e distribuzione delle patch ai soli container interessati.</p>
 <p><a href="tesi.pdf">Apri o scarica la tesi (PDF)</a> &nbsp; <a href="https://github.com/GiRuni/Live-Patch-Repository">Repository delle patch</a></p>
 <iframe class="pdf-embed" src="tesi.pdf#view=FitH" title="Tesi di laurea in informatica" loading="lazy"></iframe></article>`;
+}
+function fiere(k,p){
+  const living=[
+    ["Comicon","Napoli",2026],
+    ["Wondercon","Angri (SA)",2025],
+    ["FantaExpo","Salerno",2024],
+    ["Rota Comix","Mercato San Severino (SA)",2024],
+    ["Fantasy Day","San Giorgio a Cremano (NA)",2024],
+    ["Arzano Fantasy","Arzano (NA)",2024],
+    ["Comicon","Napoli",2023],
+    ["Auruncomics","Sessa Aurunca (CE)",2019],
+    ["Comicon","Napoli",2019]
+  ];
+  const altre=[
+    ["Osculana Pugna","Ascoli Satriano (FG)",2024],
+    ["Okdoriafest","Sant'Antonio Abate (NA)",2023]
+  ];
+  const lista=eventi=>`<ul>${eventi.map(([nome,luogo,anno])=>riga(esc(nome),esc(luogo),anno)).join("")}</ul>`;
+  p.innerHTML+=`<article><h3>Espositore per The Living Theater</h3>${lista(living)}<h3>Altre fiere</h3>${lista(altre)}</article>`;
 }
 async function progetti(k,p){
   p.innerHTML+=`<article><h3>Quantum Computing per la Discovery di Dipendenze Funzionali in Basi di Dati</h3><p>Andrea Compagnone, Claudio Orlando e Giovanni Ruocco, Università degli Studi di Salerno, settembre 2026.</p><p>Formula la ricerca delle dipendenze funzionali minimali come ricerca quantistica con l’algoritmo di Grover. Il vantaggio è quadratico e teorico sul numero di candidati, non dimostrato sull’intero processo.</p><p><a href="quantum-dipendenze-funzionali.pdf">Apri o scarica il report (PDF)</a></p><iframe class="pdf-embed" src="quantum-dipendenze-funzionali.pdf#view=FitH" title="Report sul quantum computing e le dipendenze funzionali" loading="lazy"></iframe></article><h3>Repository GitHub</h3><ul id="l"><li>Caricamento da GitHub…</li></ul><article><h3>Foxhole — mod texture del BusWarA</h3><p>Questa mod sostituisce la texture del bus Warden in <i>Foxhole</i>.</p><p><a href="assets/War-WindowsNoEditor_NaplesBus.pak" download>Scarica la mod (.pak)</a></p></article>`;const l=$("l");
