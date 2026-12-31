@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-
 main{max-width:76rem;margin:auto;padding:1.3rem 1.5rem 3rem}
 a{color:var(--green);text-underline-offset:3px}
 a:hover{color:var(--red)}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:.4rem 0 1.2rem}
 .brand{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--green-dark);color:var(--card);font-weight:800;letter-spacing:-.08em;text-decoration:none}
 .social-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem .55rem}
@@ -40,16 +40,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 #nav a:hover,#nav a[aria-current]{border-color:var(--green);background:var(--green);color:#fff}
 #page{min-height:18rem;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--line);border-radius:1.1rem;background:var(--card);box-shadow:var(--shadow)}
 #page>h2{margin-bottom:1rem}
-input,textarea,button,.file{font:inherit;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink)}
-input[type=search],textarea{width:100%;margin:.6rem 0}
-button,.file{cursor:pointer}
-button:hover,.file:hover{border-color:var(--green)}
+input,button{font:inherit;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink)}
+input[type=search]{width:100%;margin:.6rem 0}
+button{cursor:pointer}
+button:hover{border-color:var(--green)}
 .tools{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0}
 ul{list-style:none;padding:0}
 li{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
 li b{display:block}
 #map{height:60vh;margin:1rem 0;border-radius:.7rem}
-body:not(.edit) .solo{display:none}
 .xl{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:.65rem;background:var(--card)}
 table{width:100%;border-collapse:collapse;font:14px/1.4 ui-sans-serif,system-ui,sans-serif}
 th,td{padding:.4rem .55rem;border:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -73,50 +72,39 @@ article{max-width:46rem}
 article h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
 .film td:nth-child(3){text-align:center}
 .film thead th:nth-child(3) button{text-align:center}
-.page-tools{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
 .site-footer{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
-@media(max-width:700px){main{padding:1rem 1rem 2rem}.hero{grid-template-columns:1fr;gap:1.6rem;padding:2rem 1.5rem;border-radius:1rem}.hero-card{justify-self:start;width:min(100%,13rem)}.monogram{font-size:4rem}.content{margin-top:2.7rem}.section-intro{display:block}.section-intro p{margin-top:.4rem}.site-footer{display:block}.site-footer span{display:block;margin-top:.3rem}}
+@media(max-width:700px){main{padding:1rem 1rem 2rem}.hero{grid-template-columns:1fr;gap:1.6rem;padding:2rem 1.5rem;border-radius:1rem}.hero-card{justify-self:start;width:min(100%,13rem)}.monogram{font-size:4rem}.content{margin-top:2.7rem}.section-intro{display:block}.section-intro p{margin-top:.4rem}.site-footer{display:block}.site-footer span{display:block}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style></head><body><main>
 <header class="site-header"><a class="brand" href="#" aria-label="Giovanni Ruocco, inizio">GR</a><div class="social-links" aria-label="Profili esterni"><a href="https://github.com/GiRuni">GitHub</a><a href="https://www.linkedin.com/in/giovanni-ruocco-b16682299/">LinkedIn</a><a href="https://www.instagram.com/giruni_/">Instagram</a><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">Credly</a></div></header>
 <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow">Informatica · Ricerca · Curiosità</p><h1 id="hero-title">Ciao, sono Giovanni.</h1><p>Questo è il mio spazio personale: raccolgo progetti, idee e passioni, dalla ricerca in informatica ai libri, al cinema e ai sentieri.</p><div class="hero-actions"><a href="#progetti">Scopri i progetti</a><a href="#tesi">Leggi la mia tesi</a></div></div><aside class="hero-card" aria-label="Presentazione"><div class="monogram" aria-hidden="true">GR</div><strong>Giovanni Ruocco</strong><span>Un taccuino digitale, sempre in evoluzione.</span></aside></section>
 <section class="content" aria-labelledby="content-title"><div class="section-intro"><h2 id="content-title">Esplora il taccuino</h2><p>Progetti, appunti e cose che mi piacciono.</p></div><nav id="nav" aria-label="Sezioni del taccuino"></nav><section id="page" aria-live="polite"></section></section>
-<div class="page-tools"><button id="mod">Modifica</button><button class="solo" id="save">Scarica dati.js</button></div>
-<footer class="site-footer"><span>Giovanni Ruocco · Taccuino personale</span><span>Realizzato con curiosità, e un po’ di codice.</span></footer>
+<footer class="site-footer"><span>Giovanni Ruocco · Taccuino personale</span></footer>
 </main>
 <script src="dati.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), KEY="taccuino-bozza";
-let D=window.DATI;
-try{const b=JSON.parse(localStorage.getItem(KEY));if(b&&b.base===D.v)D=b.d}catch(e){}
-const base=window.DATI.v;
-const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify({base,d:D}))}catch(e){alert("Spazio esaurito: scarica subito dati.js")}};
+const $=id=>document.getElementById(id), D=window.DATI;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",comuni:"Comuni",progetti:"Progetti",tesi:"Tesi",certificazioni:"Certificazioni"};
-const CAMPI={libri:"Titolo; Autore; Voto",film:"Titolo; Regista; Voto",certificazioni:"Nome; Ente; Anno"};
 let map,geo,repo;
-const del=i=>`<button class="solo" data-i="${i}" aria-label="Elimina">✕</button>`;
 const riga=(t,d,n)=>`<li><span><b>${t}</b>${d}</span><span>${n}</span></li>`;
 const COL={libri:["Title","Author","Year","Subject1","Subject2","Subject3","Rate","Compl","Pages","Start Date","End Date","ISBN"],film:["Title","Year"],certificazioni:["Nome","Ente","Data","Scadenza"]};
 const SCALA=["#F8696B", "#FFEB84", "#63BE7B"];
 function colore(t){const x=Math.max(0,Math.min(1,t))*(SCALA.length-1),i=Math.min(Math.floor(x),SCALA.length-2),h=(c,j)=>parseInt(c.substr(1+2*j,2),16);return`rgb(${[0,1,2].map(j=>Math.round(h(SCALA[i],j)+(h(SCALA[i+1],j)-h(SCALA[i],j))*(x-i)))})`}
-function tabella(box,cols,dati,{cella,filtro,elimina,clic}){
+function tabella(box,cols,dati,{cella,filtro,clic}){
   let ord=null,verso=1;
-  box.innerHTML=`<input type="search" placeholder="Cerca" aria-label="Cerca"><p></p><div class="xl"><table><thead><tr><th>#</th>${cols.map((c,i)=>`<th><button data-o="${i}">${c} ▾</button></th>`).join("")}<th class="solo"></th></tr></thead><tbody></tbody></table></div>`;
+  box.innerHTML=`<input type="search" placeholder="Cerca" aria-label="Cerca"><p></p><div class="xl"><table><thead><tr><th>#</th>${cols.map((c,i)=>`<th><button data-o="${i}">${c} ▾</button></th>`).join("")}</tr></thead><tbody></tbody></table></div>`;
   const q=box.querySelector("input"),tb=box.querySelector("tbody");
   const disegna=()=>{const s=q.value.toLowerCase();let r=dati().map((v,i)=>[v,i]).filter(([v])=>v.join(" ").toLowerCase().includes(s)&&(!filtro||filtro(v)));
-    if(ord!==null)r.sort(([a],[b])=>verso*String(a[ord]??"").localeCompare(String(b[ord]??""),"it",{numeric:true}));
+    if(ord!==null)r.sort(([a],[b])=>{const x=a[ord],y=b[ord],nx=String(x??"").trim()===""?NaN:Number(String(x).replace(",",".")),ny=String(y??"").trim()===""?NaN:Number(String(y).replace(",","."));
+      return verso*(Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:String(x??"").localeCompare(String(y??""),"it",{numeric:true}))});
     box.querySelector("p").textContent=r.length+" righe";
-    tb.innerHTML=r.map(([v,i],n)=>`<tr data-r="${i}"><th>${n+1}</th>${cols.map((c,j)=>cella(v,j)).join("")}<td class="solo">${del(i)}</td></tr>`).join("")};
-  box.onclick=e=>{const o=e.target.dataset.o,i=e.target.dataset.i,tr=e.target.closest("tr[data-r]");
-    if(o!=null){verso=ord===+o?-verso:1;ord=+o;disegna()}else if(i!=null){elimina(+i);disegna()}else if(tr&&clic)clic(+tr.dataset.r)};
+    tb.innerHTML=r.map(([v,i],n)=>`<tr data-r="${i}"><th>${n+1}</th>${cols.map((c,j)=>cella(v,j)).join("")}</tr>`).join("")};
+  box.onclick=e=>{const o=e.target.dataset.o,tr=e.target.closest("tr[data-r]");
+    if(o!=null){verso=ord===+o?-verso:1;ord=+o;disegna()}else if(tr&&clic)clic(+tr.dataset.r)};
   q.oninput=disegna;disegna();return disegna;
 }
-const numero=x=>{const n=parseFloat(String(x).replace(",",".").replace("%",""));return isNaN(n)?"":n};
-function normalizza(k,c){const v=COL[k].map((_,i)=>String(c[i]??"").trim());
-  if(k==="libri"){v[6]=numero(v[6]);const p=numero(v[7]);v[7]=p===""?1:p>1?p/100:p}return v}
 function istogramma(box,scegli){
   const n={};D.film.forEach(f=>{if(+f[1])n[f[1]]=(n[f[1]]||0)+1});
   const anni=Object.keys(n).map(Number);if(!anni.length){box.innerHTML="";return}
@@ -135,22 +123,15 @@ function mostra(){
   ({trekking,comuni,progetti,tesi}[k]||elenco)(k,p);
 }
 function elenco(k,p){
-  p.innerHTML+=`<div class="solo"><textarea rows="3" id="txt" placeholder="Una riga per voce: ${COL[k].join("; ")}. Puoi incollare da Excel."></textarea><div class="tools"><button id="add">Aggiungi</button><label class="file">Importa Excel o CSV <input type="file" id="f" accept=".xlsx,.xls,.csv"></label></div></div>${k==="certificazioni"?'<p><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">I miei badge verificati su Credly</a></p>':""}<div id="isto"></div><div id="tab" class="${k}"></div>`;
+  p.innerHTML+=`${k==="certificazioni"?'<p><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">I miei badge verificati su Credly</a></p>':""}<div id="isto"></div><div id="tab" class="${k}"></div>`;
   let anno=null;
   const cella=(v,j)=>{let x=v[j],st="",cl=typeof x==="number"?"num":"";
     if(k==="libri"){if(j===6&&x!=="")st=colore((x-5)/5);if(j===7){st=colore(x);x=Math.round(x*100)+"%";cl="num"}if(j===2&&x<0)x=-x+" a.C.";if((j===9||j===10)&&/^\d{4}-/.test(x))x=x.split("-").reverse().join("/")}
     if(/^\d{4}-\d\d-\d\d$/.test(x))x=x.split("-").reverse().join("/");
     return`<td class="${cl}" ${st?`style="background:${st};color:#111"`:""}>${esc(x)}</td>`};
-  const ridisegna=tabella($("tab"),COL[k],()=>D[k],{cella,filtro:v=>anno===null||String(v[1])===anno,elimina:i=>{D[k].splice(i,1);salva();grafico()}});
+  const ridisegna=tabella($("tab"),COL[k],()=>D[k],{cella,filtro:v=>anno===null||String(v[1])===anno});
   const grafico=()=>{if(k==="film")istogramma($("isto"),y=>{anno=y===anno?null:y;ridisegna()})};
   grafico();
-  const aggiungi=r=>{r.forEach(c=>{const v=normalizza(k,c);if(v[0]&&!/^(titolo|title|nome)$/i.test(v[0]))D[k].push(v)});salva();ridisegna();grafico()};
-  $("add").onclick=()=>{aggiungi($("txt").value.split("\n").map(r=>r.split(r.includes("\t")?"\t":";")));$("txt").value=""};
-  $("f").onchange=async e=>{const f=e.target.files[0];if(!f)return;const w=f.name.endsWith(".csv")?XLSX.read(await f.text(),{type:"string"}):XLSX.read(await f.arrayBuffer());
-    const nome={libri:"Books",film:"Films"}[k],foglio=w.Sheets[nome],r=XLSX.utils.sheet_to_json(foglio||w.Sheets[w.SheetNames[0]],{header:1,raw:!!foglio}),h=r.findIndex(x=>x[0]==="Title");
-    if(!foglio||h<0)aggiungi(r);
-    else if(confirm("Sostituire l’elenco con il foglio "+nome+"?")){D[k]=r.slice(h+1).filter(x=>x[0]!=null&&x[0]!=="").map(x=>COL[k].map(c=>{const y=x[r[h].indexOf({Pages:"PagesF",ISBN:"ISBN-10/13"}[c]||c)]??"";return/Date$/.test(c)&&typeof y==="number"?(y>0?XLSX.SSF.format("yyyy-mm-dd",y):""):y})).filter(v=>k!=="libri"||v[7]>0);salva();ridisegna();grafico()}
-    e.target.value=""};
 }
 function base_mappa(){map=L.map("map",{preferCanvas:true}).setView([42.2,12.5],6);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles © Esri"}).addTo(map)}
 const CAT={Camminata:"#1455d9",Montagna:"#c2185b",EZcursioni:"#7b1fa2"};
@@ -166,7 +147,7 @@ function profilo(t){
   return`<p>${esc(t.nome)}: da ${min} a ${max} m di quota</p><svg viewBox="0 0 1000 175" role="img" aria-label="Profilo altimetrico"><polygon fill="var(--green)" opacity=".35" points="0,175 ${q.map(a=>X(a[0])+","+Y(a[1])).join(" ")} 1000,175"/>${tagli.map(x=>`<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="175" stroke="var(--red)" stroke-dasharray="6"/>`).join("")}</svg>`;
 }
 function trekking(k,p){
-  p.innerHTML+=`<div id="somma" class="xl"></div><div class="tools"><label>Colora per <select id="col"><option value="cat">categoria</option><option value="uno">singolo percorso</option><option value="km">lunghezza</option><option value="up">dislivello</option></select></label><label><input type="checkbox" id="solo"> Solo il percorso scelto</label><button id="tutti">Inquadra tutti</button></div><div id="map"></div><p>Nelle uscite di più giorni la linea continua è il giorno 1, quella tratteggiata il giorno 2. Il pallino giallo segna il passaggio tra le due tracce: toccalo o passaci sopra per leggere l’etichetta.</p><div id="prof"></div><div id="tab"></div><div class="tools solo"><select id="nuovaCat">${Object.keys(CAT).map(c=>`<option>${c}</option>`).join("")}</select><label><input type="checkbox" id="insieme"> I file sono giorni della stessa uscita</label><label class="file">Aggiungi GPX <input type="file" id="f" accept=".gpx" multiple></label></div>`;
+  p.innerHTML+=`<div id="somma" class="xl"></div><div class="tools"><label>Colora per <select id="col"><option value="cat">categoria</option><option value="uno">singolo percorso</option><option value="km">lunghezza</option><option value="up">dislivello</option></select></label><label><input type="checkbox" id="solo"> Solo il percorso scelto</label><button id="tutti">Inquadra tutti</button></div><div id="map"></div><p>Nelle uscite di più giorni la linea continua è il giorno 1, quella tratteggiata il giorno 2. Il pallino giallo segna il passaggio tra le due tracce: toccalo o passaci sopra per leggere l’etichetta.</p><div id="prof"></div><div id="tab"></div>`;
   map=L.map("map",{preferCanvas:true});
   const base=(u,a)=>L.tileLayer(u,{maxZoom:17,attribution:a});
   const topo=base("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",'© OpenStreetMap, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)').addTo(map);
@@ -189,34 +170,24 @@ function trekking(k,p){
   const vai=i=>{scelta=i;colora();map.fitBounds(linee[i].getBounds());$("prof").innerHTML=profilo(T[i]);$("map").scrollIntoView({block:"nearest"})};
   linee.forEach((l,i)=>l.on("click",()=>vai(i)));
   const campi=["nome","cat","giorni","km","up"];
-  const righe=tabella($("tab"),["Percorso","Categoria","Giorni","km","Dislivello + (m)"],()=>T.map(t=>campi.map(c=>t[c]??(c==="giorni"?1:""))),{filtro:v=>passa(v[1],v[2]),cella:(v,j)=>`<td class="${j>1?"num":""}">${j===1&&v[1]!=="Camminata"?"Montagna"+(v[1]==="EZcursioni"?" › EZcursioni":"")+(v[2]>1?" › Più giorni":"")+(v[1]==="Montagna"&&!(v[2]>1)?" › Altro":""):esc(v[j])}</td>`,clic:vai,elimina:i=>{T.splice(i,1);salva();mostra()}});
+  const righe=tabella($("tab"),["Percorso","Categoria","Giorni","km","Dislivello + (m)"],()=>T.map(t=>campi.map(c=>t[c]??(c==="giorni"?1:""))),{filtro:v=>passa(v[1],v[2]),cella:(v,j)=>`<td class="${j>1?"num":""}">${j===1&&v[1]!=="Camminata"?"Montagna"+(v[1]==="EZcursioni"?" › EZcursioni":"")+(v[2]>1?" › Più giorni":"")+(v[1]==="Montagna"&&!(v[2]>1)?" › Altro":""):esc(v[j])}</td>`,clic:vai});
   const somma=()=>{$("somma").innerHTML=`<table><thead><tr>${["Categoria","Uscite","km","Dislivello + (m)"].map(x=>`<th style="padding:.35rem .5rem">${x}</th>`).join("")}</tr></thead><tbody>${Object.keys(LIVELLI).map(c=>{const r=T.filter(t=>passa(t.cat,t.giorni,c));return`<tr data-c="${c}" class="${c===vista.cat?"on":""}"><td style="padding-left:${.5+LIVELLI[c]*1.4}rem;font-weight:${LIVELLI[c]<2?700:400}">${LIVELLI[c]?"└ ":""}<button style="all:unset;cursor:pointer">${c}</button></td><td class="num">${r.length}</td><td class="num">${Math.round(r.reduce((a,t)=>a+t.km,0))}</td><td class="num">${r.reduce((a,t)=>a+t.up,0)}</td></tr>`}).join("")}</tbody></table>`};
   $("somma").onclick=e=>{const tr=e.target.closest("tr[data-c]");if(!tr)return;vista.cat=tr.dataset.c;scelta=null;$("prof").innerHTML="";somma();righe();colora();inquadra()};
   $("col").value=vista.colore;$("col").onchange=e=>{vista.colore=e.target.value;colora()};
   $("solo").checked=vista.solo;$("solo").onchange=e=>{vista.solo=e.target.checked;colora()};
   $("tutti").onclick=()=>{scelta=null;$("prof").innerHTML="";colora();inquadra()};
   somma();colora();inquadra();
-  $("f").onchange=async e=>{const nuovi=[];for(const f of [...e.target.files].sort((a,b)=>a.name.localeCompare(b.name))){
-    const pt=[...new DOMParser().parseFromString(await f.text(),"text/xml").querySelectorAll("trkpt")].map(n=>{const a=n.querySelector("ele");return[+n.getAttribute("lat"),+n.getAttribute("lon"),a?Math.round(+a.textContent):null]});
-    if(!pt.length){alert("Nessuna traccia in "+f.name);continue}
-    let m=0,up=0,r=pt[0][2];pt.forEach((q,i)=>{if(i)m+=L.latLng(pt[i-1]).distanceTo(q);if(q[2]-r>=3){up+=q[2]-r;r=q[2]}else if(r-q[2]>=3)r=q[2]});
-    const s=Math.max(1,Math.floor(pt.length/250));
-    nuovi.push({nome:f.name.replace(/\.gpx$/i,""),cat:$("nuovaCat").value,giorni:1,km:+(m/1000).toFixed(1),up,pts:[pt.filter((_,i)=>i%s==0||i==pt.length-1)]});
-  }
-  if($("insieme").checked&&nuovi.length>1)T.push({...nuovi[0],nome:nuovi[0].nome+` (${nuovi.length} giorni)`,giorni:nuovi.length,km:+nuovi.reduce((a,t)=>a+t.km,0).toFixed(1),up:nuovi.reduce((a,t)=>a+t.up,0),pts:nuovi.flatMap(t=>t.pts)});else T.push(...nuovi);
-  salva();mostra()};
 }
 const codice=o=>String(o.com_istat_code||o.com_catasto_code||o.name);
 async function comuni(k,p){
-  p.innerHTML+=`<p id="n">Caricamento dei confini…</p><div class="tools solo"><label class="file">Importa il JSON di Comuni Unlock <input type="file" id="f" accept=".json"></label><span>oppure clicca un comune sulla mappa</span></div><div id="map"></div>`;
+  p.innerHTML+=`<p id="n">Caricamento dei confini…</p><div id="map"></div>`;
   base_mappa();const m=map,n=$("n");
   const ha=c=>D.comuni.some(x=>x.code===c);
   const stile=f=>ha(codice(f.properties))?{color:"#167a43",weight:1,fillColor:"#43d17a",fillOpacity:.8}:{color:"#7d8799",weight:.4,fillOpacity:.1};
   const conta=()=>n.textContent=`${D.comuni.length} comuni visitati su 7.896 (${(D.comuni.length/78.96).toFixed(2).replace(".",",")}%)`;
-  $("f").onchange=async e=>{try{JSON.parse(await e.target.files[0].text()).comuni.forEach(c=>{if(!ha(c.code))D.comuni.push(c)});salva();mostra()}catch(x){alert("File non valido")}};
   try{geo=geo||await (await fetch("https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_IT_municipalities.geojson")).json()}catch(e){n.textContent="Confini non caricati: controlla la connessione e ricarica la pagina.";return}
   if(map!==m)return;conta();
-  const g=L.geoJSON(geo,{style:stile,onEachFeature:(f,l)=>{l.bindTooltip(esc(f.properties.name));l.on("click",()=>{if(!document.body.classList.contains("edit"))return;const c=codice(f.properties);if(ha(c))D.comuni=D.comuni.filter(x=>x.code!==c);else D.comuni.push({code:c,name:f.properties.name});salva();g.resetStyle(l);conta()})}}).addTo(map);
+  L.geoJSON(geo,{style:stile,onEachFeature:(f,l)=>l.bindTooltip(esc(f.properties.name))}).addTo(map);
 }
 function tesi(k,p){
   p.innerHTML+=`<article><h3>User Space Live Patching in Ambienti Mission-Critical Containerizzati</h3>
@@ -233,12 +204,10 @@ function tesi(k,p){
 <p><a href="tesi.pdf">Leggi la tesi (PDF)</a> &nbsp; <a href="https://github.com/GiRuni/Live-Patch-Repository">Repository delle patch</a></p></article>`;
 }
 async function progetti(k,p){
-  p.innerHTML+=`<article><h3>Quantum Computing per la Discovery di Dipendenze Funzionali in Basi di Dati</h3><p>Andrea Compagnone, Claudio Orlando e Giovanni Ruocco, Università degli Studi di Salerno, settembre 2026.</p><p>Formula la ricerca delle dipendenze funzionali minimali come ricerca quantistica con l’algoritmo di Grover. Il vantaggio è quadratico e teorico sul numero di candidati, non dimostrato sull’intero processo.</p><p><a href="quantum-dipendenze-funzionali.pdf">Leggi il report (PDF)</a></p></article><h3>Repository GitHub</h3><ul id="l"><li>Caricamento da GitHub…</li></ul>`;const l=$("l");
+  p.innerHTML+=`<article><h3>Blender</h3><p>Video del progetto.</p><video controls preload="metadata" playsinline style="display:block;width:100%;max-height:70vh;border-radius:.7rem;background:#111"><source src="blender.mp4" type="video/mp4">Il browser non supporta la riproduzione video HTML5. <a href="blender.mp4">Scarica il video MP4</a>.</video></article><article><h3>Quantum Computing per la Discovery di Dipendenze Funzionali in Basi di Dati</h3><p>Andrea Compagnone, Claudio Orlando e Giovanni Ruocco, Università degli Studi di Salerno, settembre 2026.</p><p>Formula la ricerca delle dipendenze funzionali minimali come ricerca quantistica con l’algoritmo di Grover. Il vantaggio è quadratico e teorico sul numero di candidati, non dimostrato sull’intero processo.</p><p><a href="quantum-dipendenze-funzionali.pdf">Leggi il report (PDF)</a></p></article><h3>Repository GitHub</h3><ul id="l"><li>Caricamento da GitHub…</li></ul>`;const l=$("l");
   try{if(!repo){const r=await fetch("https://api.github.com/users/GiRuni/repos?per_page=100&sort=updated");if(!r.ok)throw 0;repo=await r.json()}
     l.innerHTML=repo.filter(r=>!r.fork&&r.name!=="Live-Patch-Repository").map(r=>riga(`<a href="${esc(r.html_url)}">${esc(r.name)}</a>`,esc(r.description),esc(r.language))).join("")}
   catch(e){l.innerHTML='<li>GitHub non risponde. <a href="https://github.com/GiRuni">Apri il profilo</a></li>'}
 }
-$("mod").onclick=()=>{const on=document.body.classList.toggle("edit");$("mod").textContent=on?"Fine modifiche":"Modifica"};
-$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["window.DATI="+JSON.stringify({...D,v:Date.now()})+";\n"],{type:"text/javascript"}));a.download="dati.js";a.click()};
 addEventListener("hashchange",mostra);mostra();
 </script></body></html>

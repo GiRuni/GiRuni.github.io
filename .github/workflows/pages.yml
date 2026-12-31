@@ -22,7 +22,7 @@ jobs:
       - name: Assemble static site
         run: |
           mkdir -p _site
-          cp index.html dati.js favicon.svg *.pdf _site/
+          cp index.html dati.js favicon.svg blender.mp4 *.pdf _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
