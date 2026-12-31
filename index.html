@@ -1,35 +1,88 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il taccuino di Giovanni Ruocco</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Il sito personale di Giovanni Ruocco: progetti, ricerca, libri, cinema e trekking."><meta name="theme-color" content="#f5f4ef"><title>Giovanni Ruocco — Taccuino personale</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#eef1ec;--card:#fff;--ink:#1c2b24;--soft:#56675e;--line:#c9d2c8;--red:#b8312a;--green:#2f6b4a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#141d19;--card:#1d2823;--ink:#e6ede7;--soft:#9fb0a6;--line:#35453c;--red:#e5635a;--green:#7cc29a;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:72rem;margin:auto;padding:2rem 1.2rem 4rem}h1,h2{font-family:Georgia,serif;margin:0 0 .4rem;line-height:1.15}a{color:var(--green)}
-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}
-nav a{padding:.4rem .7rem;border:1px solid var(--line);border-left:8px solid var(--red);border-radius:4px;background:var(--card);color:var(--ink);text-decoration:none}
-nav a[aria-current]{box-shadow:inset 0 -3px var(--red)}
-input,textarea,button,.file{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
-input[type=search],textarea{width:100%;margin:.6rem 0}button,.file{cursor:pointer}
-.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
-ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px dashed var(--line)}li b{display:block}
-#map{height:60vh;margin:1rem 0;border-radius:6px}
+:root{color-scheme:light;--bg:#f5f4ef;--card:#fffefa;--ink:#202a27;--soft:#65716c;--line:#dce1dc;--green:#176b55;--green-dark:#104b3d;--lime:#d8f278;--red:#bd5e45;--shadow:0 18px 55px #18352a12}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131a18;--card:#1c2522;--ink:#e9efeb;--soft:#aab8b0;--line:#35423c;--green:#83c9aa;--green-dark:#244d3f;--lime:#d8f278;--red:#e08a70;--shadow:0 18px 55px #0004}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:76rem;margin:auto;padding:1.3rem 1.5rem 3rem}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:.4rem 0 1.2rem}
+.brand{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--green-dark);color:var(--card);font-weight:800;letter-spacing:-.08em;text-decoration:none}
+.social-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem .55rem}
+.social-links a{padding:.35rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.87rem;text-decoration:none}
+.social-links a:hover{border-color:var(--green);color:var(--green)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(15rem,.7fr);align-items:center;gap:3rem;overflow:hidden;padding:clamp(2rem,6vw,5.2rem);border-radius:1.5rem;background:var(--green-dark);color:#f7f8f2;box-shadow:var(--shadow)}
+.hero:after{position:absolute;right:-5rem;bottom:-11rem;width:29rem;height:29rem;border:1px solid #ffffff20;border-radius:50%;content:"";box-shadow:0 0 0 2.8rem #ffffff08,0 0 0 5.6rem #ffffff06;pointer-events:none}
+.eyebrow{margin:0 0 1rem;color:var(--lime);font-size:.78rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+.hero h1{max-width:13ch;margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.6rem,6.8vw,5.5rem);font-weight:500;letter-spacing:-.055em;line-height:1.02}
+.hero-copy>p:not(.eyebrow){max-width:43rem;margin:1.4rem 0 1.8rem;color:#e0e9e3;font-size:1.08rem}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
+.hero-actions a{padding:.68rem 1rem;border:1px solid #ffffff55;border-radius:999px;color:#fff;font-size:.94rem;font-weight:650;text-decoration:none}
+.hero-actions a:first-child{border-color:var(--lime);background:var(--lime);color:#17231e}
+.hero-actions a:hover{transform:translateY(-1px)}
+.hero-card{z-index:1;justify-self:end;width:min(100%,17rem);padding:1.2rem;border:1px solid #ffffff35;border-radius:1.2rem;background:#ffffff0b;backdrop-filter:blur(8px)}
+.monogram{display:grid;place-items:center;aspect-ratio:1;margin-bottom:1rem;border-radius:.85rem;background:linear-gradient(145deg,#d8f278,#8ac5a0);color:#173b30;font-family:Georgia,serif;font-size:5.7rem;letter-spacing:-.12em}
+.hero-card strong,.hero-card span{display:block}
+.hero-card strong{font-family:Georgia,serif;font-size:1.15rem;font-weight:500}
+.hero-card span{margin-top:.15rem;color:#d0ddd5;font-size:.84rem}
+.content{margin-top:4.2rem}
+.section-intro{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.section-intro h2,.content h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,4vw,2.4rem);font-weight:500;letter-spacing:-.035em;line-height:1.15}
+.section-intro p{margin:0;color:var(--soft);font-size:.93rem}
+#nav{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.1rem 0 1.5rem}
+#nav a{padding:.52rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:.91rem;text-decoration:none;transition:background .16s,border-color .16s,color .16s}
+#nav a:hover,#nav a[aria-current]{border-color:var(--green);background:var(--green);color:#fff}
+#page{min-height:18rem;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--line);border-radius:1.1rem;background:var(--card);box-shadow:var(--shadow)}
+#page>h2{margin-bottom:1rem}
+input,textarea,button,.file{font:inherit;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink)}
+input[type=search],textarea{width:100%;margin:.6rem 0}
+button,.file{cursor:pointer}
+button:hover,.file:hover{border-color:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
+li b{display:block}
+#map{height:60vh;margin:1rem 0;border-radius:.7rem}
 body:not(.edit) .solo{display:none}
-.xl{overflow:auto;max-height:70vh;border:1px solid var(--line);background:var(--card)}
-table{border-collapse:collapse;width:100%;font:14px/1.35 Calibri,Carlito,system-ui,sans-serif}
-th,td{border:1px solid var(--line);padding:.25rem .5rem;text-align:left;white-space:nowrap}td:nth-child(2){white-space:normal;min-width:14rem}
-thead th{position:sticky;top:0;background:#217346;color:#fff;padding:0}thead button{all:unset;cursor:pointer;display:block;padding:.35rem .5rem;font-weight:700}thead button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-tbody th{font-weight:400;color:var(--soft);text-align:right;background:var(--bg)}tbody tr:nth-child(even){background:color-mix(in srgb,#217346 10%,var(--card))}td.num{text-align:right}
-#isto svg,#prof svg{width:100%;height:auto;display:block}
-select{font:inherit;padding:.3rem}tr.on td,tr.on th{background:var(--red);color:#fff}tr[data-r],tr[data-c]{cursor:pointer}#somma td:first-child{min-width:0}#somma{margin:.6rem 0}g[data-y]{cursor:pointer}
-tbody th,thead th:first-child{text-align:center}thead th:first-child{padding:.35rem .5rem}
-article{max-width:46rem}article h3{font-family:Georgia,serif;line-height:1.25}
-.film td:nth-child(3){text-align:center}.film thead th:nth-child(3) button{text-align:center}
+.xl{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:.65rem;background:var(--card)}
+table{width:100%;border-collapse:collapse;font:14px/1.4 ui-sans-serif,system-ui,sans-serif}
+th,td{padding:.4rem .55rem;border:1px solid var(--line);text-align:left;white-space:nowrap}
+td:nth-child(2){min-width:14rem;white-space:normal}
+thead th{position:sticky;top:0;padding:0;background:var(--green-dark);color:#fff}
+thead button{all:unset;display:block;padding:.4rem .55rem;cursor:pointer;font-weight:700}
+thead button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+tbody th{background:var(--bg);color:var(--soft);font-weight:400;text-align:right}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--green) 7%,var(--card))}
+td.num{text-align:right}
+#isto svg,#prof svg{display:block;width:100%;height:auto}
+select{padding:.35rem;font:inherit}
+tr.on td,tr.on th{background:var(--red);color:#fff}
+tr[data-r],tr[data-c]{cursor:pointer}
+#somma td:first-child{min-width:0}
+#somma{margin:.6rem 0}
+g[data-y]{cursor:pointer}
+tbody th,thead th:first-child{text-align:center}
+thead th:first-child{padding:.4rem .55rem}
+article{max-width:46rem}
+article h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+.film td:nth-child(3){text-align:center}
+.film thead th:nth-child(3) button{text-align:center}
+.page-tools{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
+.site-footer{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(max-width:700px){main{padding:1rem 1rem 2rem}.hero{grid-template-columns:1fr;gap:1.6rem;padding:2rem 1.5rem;border-radius:1rem}.hero-card{justify-self:start;width:min(100%,13rem)}.monogram{font-size:4rem}.content{margin-top:2.7rem}.section-intro{display:block}.section-intro p{margin-top:.4rem}.site-footer{display:block}.site-footer span{display:block;margin-top:.3rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style></head><body><main>
-<h1>Il taccuino di Giovanni Ruocco</h1>
-<div><a href="https://github.com/GiRuni">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/giovanni-ruocco-b16682299/">LinkedIn</a> &nbsp; <a href="https://www.instagram.com/giruni_/">Instagram</a> &nbsp; <a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">Credly</a></div>
-<nav id="nav"></nav><section id="page"></section>
-<div class="tools"><button id="mod">Modifica</button><button class="solo" id="save">Scarica dati.js</button></div>
+<header class="site-header"><a class="brand" href="#" aria-label="Giovanni Ruocco, inizio">GR</a><div class="social-links" aria-label="Profili esterni"><a href="https://github.com/GiRuni">GitHub</a><a href="https://www.linkedin.com/in/giovanni-ruocco-b16682299/">LinkedIn</a><a href="https://www.instagram.com/giruni_/">Instagram</a><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">Credly</a></div></header>
+<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow">Informatica · Ricerca · Curiosità</p><h1 id="hero-title">Ciao, sono Giovanni.</h1><p>Questo è il mio spazio personale: raccolgo progetti, idee e passioni, dalla ricerca in informatica ai libri, al cinema e ai sentieri.</p><div class="hero-actions"><a href="#progetti">Scopri i progetti</a><a href="#tesi">Leggi la mia tesi</a></div></div><aside class="hero-card" aria-label="Presentazione"><div class="monogram" aria-hidden="true">GR</div><strong>Giovanni Ruocco</strong><span>Un taccuino digitale, sempre in evoluzione.</span></aside></section>
+<section class="content" aria-labelledby="content-title"><div class="section-intro"><h2 id="content-title">Esplora il taccuino</h2><p>Progetti, appunti e cose che mi piacciono.</p></div><nav id="nav" aria-label="Sezioni del taccuino"></nav><section id="page" aria-live="polite"></section></section>
+<div class="page-tools"><button id="mod">Modifica</button><button class="solo" id="save">Scarica dati.js</button></div>
+<footer class="site-footer"><span>Giovanni Ruocco · Taccuino personale</span><span>Realizzato con curiosità, e un po’ di codice.</span></footer>
 </main>
 <script src="dati.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
