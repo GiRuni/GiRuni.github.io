@@ -48,7 +48,14 @@ button:hover{border-color:var(--green)}
 ul{list-style:none;padding:0}
 li{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
 li b{display:block}
-#map{height:60vh;margin:1rem 0;border-radius:.7rem}
+#map,#map-trasporti{height:60vh;min-height:22rem;margin:1rem 0;border-radius:.7rem}
+.map-legend{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;color:var(--soft);font-size:.92rem}
+.map-legend span{display:inline-flex;align-items:center;gap:.45rem}
+.map-swatch{display:inline-block;width:1.6rem;border-top:3px solid}
+.airport-icon,.route-arrow-icon{border:0;background:transparent}
+.airport-icon span{display:grid;place-items:center;width:34px;height:34px;border:2px solid white;border-radius:50%;background:#243d8f;color:white;font-size:1.1rem;box-shadow:0 1px 5px #0008}
+.airport-icon.port span{background:#a13b24}
+.route-arrow-icon svg{display:block;filter:drop-shadow(0 1px 2px #fff)}
 .xl{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:.65rem;background:var(--card)}
 table{width:100%;border-collapse:collapse;font:14px/1.4 ui-sans-serif,system-ui,sans-serif}
 th,td{padding:.4rem .55rem;border:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -89,8 +96,8 @@ article h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
 <script>
 const $=id=>document.getElementById(id), D=window.DATI;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",comuni:"Comuni",progetti:"Progetti",fiere:"Fiere",tesi:"Tesi",certificazioni:"Certificazioni"};
-let map,geo,repo;
+const SEZ={libri:"Libri",film:"Film",trekking:"Trekking",viaggi:"Viaggi",progetti:"Progetti",fiere:"Fiere",tesi:"Tesi",certificazioni:"Certificazioni"};
+let map,mapTrasporti,geo,repo;
 const riga=(t,d,n)=>`<li><span><b>${t}</b>${d}</span><span>${n}</span></li>`;
 const COL={libri:["Title","Author","Year","Subject1","Subject2","Subject3","Rate","Compl","Pages","Start Date","End Date","ISBN"],film:["Title","Year"],certificazioni:["Nome","Ente","Data","Scadenza"]};
 const SCALA=["#F8696B", "#FFEB84", "#63BE7B"];
@@ -121,9 +128,10 @@ function istogramma(box,scegli){
 function mostra(){
   const k=SEZ[location.hash.slice(1)]?location.hash.slice(1):"libri", p=$("page");
   if(map){map.remove();map=null}
+  if(mapTrasporti){mapTrasporti.remove();mapTrasporti=null}
   $("nav").innerHTML=Object.entries(SEZ).map(([i,n])=>`<a href="#${i}" ${i===k?'aria-current="page"':""}>${n}</a>`).join("");
   p.innerHTML=`<h2>${SEZ[k]}</h2>`;
-  ({trekking,comuni,progetti,fiere,tesi}[k]||elenco)(k,p);
+  ({trekking,viaggi,progetti,fiere,tesi}[k]||elenco)(k,p);
 }
 function elenco(k,p){
   p.innerHTML+=`${k==="libri"?'<p class="rating-note">Il voto è strettamente personale e strutturato in modo arbitrario sulla base di quanto il libro mi ha dato, della qualità della scrittura e della qualità delle idee.</p>':""}${k==="certificazioni"?'<p><a href="https://www.credly.com/users/giovanni-ruocco.3ab7f10a/badges/credly">I miei badge verificati su Credly</a></p>':""}<div id="isto"></div><div id="tab" class="${k}"></div>`;
@@ -182,8 +190,82 @@ function trekking(k,p){
   somma();colora();inquadra();
 }
 const codice=o=>String(o.com_istat_code||o.com_catasto_code||o.name);
-async function comuni(k,p){
-  p.innerHTML+=`<p id="n">Caricamento dei confini…</p><div id="map"></div>`;
+const trasporti={
+  aeroporti:[
+    {nome:"Napoli Capodichino (NAP)",coordinate:[40.8860,14.2908]},
+    {nome:"Bucarest Henri Coandă (OTP)",coordinate:[44.5711,26.0850]},
+    {nome:"Roma Fiumicino (FCO)",coordinate:[41.8003,12.2389]},
+    {nome:"Parigi Charles de Gaulle (CDG)",coordinate:[49.0097,2.5479]},
+    {nome:"Aeroporto di Valencia (VLC)",coordinate:[39.4893,-0.4816]}
+  ],
+  porti:[
+    {nome:"Porto di Piombino",coordinate:[42.9282,10.5250]},
+    {nome:"Porto di Rio Marina",coordinate:[42.8130,10.4260]},
+    {nome:"Porto di Bari",coordinate:[41.1324,16.8667]},
+    {nome:"Porto di Sami, Cefalonia",coordinate:[38.2540,20.6469]}
+  ],
+  voli:[
+    ["Napoli Capodichino (NAP)","Bucarest Henri Coandă (OTP)",true],
+    ["Napoli Capodichino (NAP)","Roma Fiumicino (FCO)",true],
+    ["Roma Fiumicino (FCO)","Parigi Charles de Gaulle (CDG)",true],
+    ["Parigi Charles de Gaulle (CDG)","Aeroporto di Valencia (VLC)",true]
+  ],
+  traghetti:[
+    ["Porto di Piombino","Porto di Rio Marina",true],
+    ["Porto di Bari","Porto di Sami, Cefalonia",true]
+  ]
+};
+function tracciaVoliTraghetti(){
+  const aeroporti=new Map(trasporti.aeroporti.map(x=>[x.nome,x]));
+  const porti=new Map(trasporti.porti.map(x=>[x.nome,x]));
+  const rotte=[
+    ...trasporti.voli.map(([da,a,ritorno])=>({da,a,ritorno,tipo:"volo",colore:"#2857c5",punti:aeroporti})),
+    ...trasporti.traghetti.map(([da,a,ritorno])=>({da,a,ritorno,tipo:"traghetto",colore:"#b94b2d",punti:porti}))
+  ];
+  mapTrasporti=L.map("map-trasporti",{preferCanvas:true});
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles © Esri"}).addTo(mapTrasporti);
+  const coordinate=[...trasporti.aeroporti,...trasporti.porti];
+  coordinate.forEach(luogo=>{
+    const porto=trasporti.porti.includes(luogo);
+    const icona=L.divIcon({className:`airport-icon${porto?" port":""}`,html:`<span aria-hidden="true">${porto?"⚓":"✈"}</span>`,iconSize:[34,34],iconAnchor:[17,17]});
+    L.marker(luogo.coordinate,{icon:icona,title:luogo.nome,alt:luogo.nome}).bindTooltip(esc(luogo.nome),{direction:"top",offset:[0,-15]}).addTo(mapTrasporti);
+  });
+  const curva=(inizio,fine,passi=48)=>{
+    const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+    const [lat1,lon1]=inizio.map(rad),[lat2,lon2]=fine.map(rad);
+    const angolo=Math.acos(Math.max(-1,Math.min(1,Math.sin(lat1)*Math.sin(lat2)+Math.cos(lat1)*Math.cos(lat2)*Math.cos(lon2-lon1))));
+    if(angolo<1e-8)return[inizio,fine];
+    return Array.from({length:passi+1},(_,i)=>{
+      const t=i/passi,s=Math.sin(angolo),a=Math.sin((1-t)*angolo)/s,b=Math.sin(t*angolo)/s;
+      return[deg(Math.atan2(a*Math.sin(lat1)+b*Math.sin(lat2),Math.hypot(a*Math.cos(lat1)*Math.cos(lon1)+b*Math.cos(lat2)*Math.cos(lon2),a*Math.cos(lat1)*Math.sin(lon1)+b*Math.cos(lat2)*Math.sin(lon2)))),deg(Math.atan2(a*Math.cos(lat1)*Math.sin(lon1)+b*Math.cos(lat2)*Math.sin(lon2),a*Math.cos(lat1)*Math.cos(lon1)+b*Math.cos(lat2)*Math.cos(lon2)))];
+    });
+  };
+  const direzione=(a,b)=>{
+    const rad=x=>x*Math.PI/180,[lat1,lon1]=a.map(rad),[lat2,lon2]=b.map(rad),delta=lon2-lon1;
+    return(Math.atan2(Math.sin(delta)*Math.cos(lat2),Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(delta))*180/Math.PI+360)%360;
+  };
+  const punti=[];
+  rotte.forEach(rotta=>{
+    const partenza=rotta.punti.get(rotta.da),arrivo=rotta.punti.get(rotta.a),traccia=curva(partenza.coordinate,arrivo.coordinate);
+    const linea=L.polyline(traccia,{color:rotta.colore,weight:4,opacity:.85}).bindPopup(`<b>${esc(rotta.da)} ↔ ${esc(rotta.a)}</b><br>${rotta.tipo==="volo"?"Volo":"Traghetto"} · ${rotta.ritorno?"Andata e ritorno":"Solo andata"}`).addTo(mapTrasporti);
+    const freccia=(indice,verso)=>{
+      const da=traccia[indice],a=traccia[indice+verso],gradi=direzione(da,a);
+      const icona=L.divIcon({className:"route-arrow-icon",html:`<svg viewBox="0 0 24 24" style="transform:rotate(${gradi}deg);fill:${rotta.colore}" aria-hidden="true"><path d="M12 1 22 23 12 17 2 23z"/></svg>`,iconSize:[24,24],iconAnchor:[12,12]});
+      L.marker(da,{icon:icona,keyboard:false,interactive:false}).addTo(mapTrasporti);
+    };
+    freccia(33,1);
+    if(rotta.ritorno)freccia(15,-1);
+    punti.push(...traccia);
+  });
+  mapTrasporti.fitBounds(L.latLngBounds(punti).pad(.12));
+}
+async function viaggi(k,p){
+  const tratte=[
+    ...trasporti.voli.map(([da,a,ritorno])=>[da,a,ritorno,"Volo"]),
+    ...trasporti.traghetti.map(([da,a,ritorno])=>[da,a,ritorno,"Traghetto"])
+  ];
+  p.innerHTML+=`<h3>Voli e traghetti</h3><p>Le frecce mostrano il verso dei collegamenti: due frecce indicano andata e ritorno, una freccia il solo viaggio di andata.</p><div class="map-legend" aria-label="Legenda della mappa"><span><i class="map-swatch" style="border-color:#2857c5"></i> Voli</span><span><i class="map-swatch" style="border-color:#b94b2d"></i> Traghetti</span><span>✈ Aeroporto</span><span>⚓ Porto</span><span>↔ Andata e ritorno</span><span>→ Solo andata</span></div><div id="map-trasporti" aria-label="Mappa dei voli e dei traghetti"></div><h4>Tratte registrate</h4><ul>${tratte.map(([da,a,ritorno,tipo])=>riga(`${esc(da)} ${ritorno?"↔":"→"} ${esc(a)}`,ritorno?"Andata e ritorno":"Solo andata",tipo)).join("")}</ul><h3>Comuni visitati</h3><p id="n">Caricamento dei confini…</p><div id="map"></div>`;
+  tracciaVoliTraghetti();
   base_mappa();const m=map,n=$("n");
   const ha=c=>D.comuni.some(x=>x.code===c);
   const stile=f=>ha(codice(f.properties))?{color:"#167a43",weight:1,fillColor:"#43d17a",fillOpacity:.8}:{color:"#7d8799",weight:.4,fillOpacity:.1};
